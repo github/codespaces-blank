@@ -1,0 +1,10 @@
+.venv/
+auth.db
+auth.db-shm
+auth.db-wal
+__pycache__/
+*.py[cod]
+.env
+.pytest_cache/
+.coverage
+htmlcov/

@@ -1,0 +1,6 @@
+fastapi[standard]>=0.115,<1.0
+bcrypt>=4.0,<6.0
+aiosqlite>=0.21,<1.0
+PyJWT>=2.10,<3.0
+redis>=5.0,<7.0
+reportlab>=4.4,<5.0

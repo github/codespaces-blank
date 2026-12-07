@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fa">
+  <title>Cadastro e validação</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #20243a;
+      background: #f5f6fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; }
+    .page {
+      min-height: 100vh;
+      padding: 38px 18px 56px;
+      background:
+        radial-gradient(ellipse at 18% 15%, rgb(101 117 221 / 10%), transparent 34%),
+        radial-gradient(ellipse at 88% 90%, rgb(78 177 157 / 8%), transparent 30%),
+        #f5f6fa;
+    }
+    .shell { width: min(100%, 1120px); margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 11px; margin: 0 auto 22px; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: #5969c7;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .brand-name { font-size: 1rem; font-weight: 760; }
+    .auth-card {
+      width: min(100%, 430px);
+      margin: 8vh auto 0;
+      padding: 32px;
+      border: 1px solid #e7e9f1;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 20px 60px rgb(34 42 79 / 8%);
+    }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: #5969c7;
+      font-size: .73rem;
+      font-weight: 780;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.2rem); letter-spacing: -.045em; }
+    h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.025em; }
+    .intro, .panel-intro { color: #777e92; font-size: .88rem; line-height: 1.55; }
+    .intro { margin: 9px 0 22px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 20px; padding: 4px; border-radius: 10px; background: #f2f3f8; }
+    .tab { min-height: 38px; border: 0; border-radius: 8px; background: transparent; color: #777e92; cursor: pointer; font: inherit; font-size: .84rem; font-weight: 680; }
+    .tab[aria-selected="true"] { background: #fff; color: #303750; box-shadow: 0 1px 4px rgb(26 33 67 / 10%); }
+    form { display: grid; gap: 14px; }
+    label { display: grid; gap: 7px; color: #3e4559; font-size: .82rem; font-weight: 670; }
+    input, select {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid #dfe2eb;
+      border-radius: 9px;
+      outline: none;
+      background: #fff;
+      color: #20243a;
+      font: inherit;
+      font-size: .88rem;
+    }
+    input:focus, select:focus { border-color: #6979d3; box-shadow: 0 0 0 3px rgb(105 121 211 / 13%); }
+    .submit {
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: #5969c7;
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-size: .87rem;
+      font-weight: 740;
+    }
+    .submit:hover { background: #4859b6; }
+    .submit:disabled { cursor: wait; opacity: .68; }
+    .message { min-height: 1.2em; margin: 12px 0 0; color: #657087; font-size: .82rem; line-height: 1.5; }
+    .message.error { color: #bd394d; }
+    .message.success { color: #16835d; }
+    .hint { margin: -4px 0 0; color: #82889a; font-size: .76rem; line-height: 1.5; }
+    .dashboard { display: grid; gap: 22px; }
+    .dashboard-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .dashboard-header .intro { margin: 8px 0 0; }
+    .user-actions { display: flex; align-items: center; gap: 14px; }
+    .user-email { color: #697187; font-size: .84rem; overflow-wrap: anywhere; }
+    .logout {
+      min-height: 39px;
+      padding: 8px 13px;
+      border: 1px solid #dfe2eb;
+      border-radius: 9px;
+      background: #fff;
+      color: #515a72;
+      cursor: pointer;
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .panel { padding: 24px; border: 1px solid #e7e9f1; border-radius: 15px; background: #fff; box-shadow: 0 12px 34px rgb(34 42 79 / 5%); }
+    .panel-intro { margin: 7px 0 18px; font-size: .83rem; }
+    .record-form { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .record-form .field { display: grid; align-content: start; gap: 7px; color: #3e4559; font-size: .79rem; font-weight: 670; }
+    .field-wide { grid-column: span 2; }
+    .form-action { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+    .form-action .submit { min-width: 175px; }
+    .form-action .hint { margin: 0; }
+    .records-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .records-heading .panel-intro { margin: 5px 0 0; }
+    .record-count { color: #777e92; font-size: .82rem; }
+    .record-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+    .record-card { min-width: 0; padding: 18px; border: 1px solid #e7e9f1; border-radius: 13px; background: #fff; }
+    .record-card-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .record-card h3 { margin: 0; font-size: .98rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .status-badge { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; background: #fff5dc; color: #906500; font-size: .69rem; font-weight: 750; }
+    .status-badge[data-status="Em validação"] { background: #eaf0ff; color: #415cb7; }
+    .status-badge[data-status="Aprovado"] { background: #e5f6ee; color: #17764f; }
+    .status-badge[data-status="Reprovado"] { background: #fff0f0; color: #b13d4c; }
+    .record-details { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 14px; margin: 17px 0; }
+    .record-details div { min-width: 0; }
+    .record-details dt { margin-bottom: 4px; color: #858b9b; font-size: .69rem; }
+    .record-details dd { margin: 0; color: #3c4358; font-size: .78rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .detail-wide { grid-column: 1 / -1; }
+    .status-form { grid-template-columns: minmax(0, 1fr) auto; gap: 9px; align-items: end; padding-top: 14px; border-top: 1px solid #edf0f4; }
+    .status-form label { gap: 6px; color: #697187; font-size: .72rem; }
+    .status-form select, .status-form button { min-height: 38px; }
+    .status-form button { padding: 8px 11px; border: 0; border-radius: 8px; background: #5969c7; color: #fff; cursor: pointer; font: inherit; font-size: .75rem; font-weight: 700; }
+    .status-form button:disabled { cursor: wait; opacity: .65; }
+    .card-message { grid-column: 1 / -1; margin: 0; color: #16835d; font-size: .74rem; }
+    .card-message.error { color: #bd394d; }
+    .empty-state { grid-column: 1 / -1; padding: 24px; border: 1px dashed #dfe2eb; border-radius: 12px; color: #777e92; font-size: .85rem; text-align: center; }
+    @media (max-width: 800px) {
+      .record-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-header { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .page { padding: 24px 14px 40px; }
+      .auth-card { padding: 25px 21px; }
+      .panel { padding: 18px; }
+      .record-form { grid-template-columns: 1fr; }
+      .field-wide { grid-column: auto; }
+      .form-action { align-items: stretch; flex-direction: column; }
+      .form-action .submit { width: 100%; }
+      .user-actions { width: 100%; justify-content: space-between; }
+      .records-heading { align-items: start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="shell">
+      <div class="brand" aria-label="Auth">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-name">Auth</span>
+      </div>
+
+      <section id="auth-view" class="auth-card" aria-labelledby="heading">
+        <p class="eyebrow">Sua conta, com segurança</p>
+        <h1 id="heading">Bem-vindo de volta</h1>
+        <p id="intro" class="intro">Entre com seu e-mail e senha para continuar.</p>
+        <div class="tabs" role="tablist" aria-label="Acesso à conta">
+          <button id="login-tab" class="tab" type="button" role="tab" aria-selected="true">Entrar</button>
+          <button id="register-tab" class="tab" type="button" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+        <form id="login-form">
+          <label for="login-email">E-mail
+            <input id="login-email" type="email" placeholder="voce@exemplo.com" autocomplete="email" required>
+          </label>
+          <label for="login-password">Senha
+            <input id="login-password" type="password" placeholder="Sua senha" autocomplete="current-password" required>
+          </label>
+          <button class="submit" type="submit">Entrar</button>
+        </form>
+        <form id="register-form" hidden>
+          <label for="register-email">E-mail
+            <input id="register-email" type="email" placeholder="voce@exemplo.com" autocomplete="email" required>
+          </label>
+          <label for="register-password">Senha
+            <input id="register-password" type="password" placeholder="Crie uma senha" autocomplete="new-password" required>
+          </label>
+          <p class="hint">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</p>
+          <button class="submit" type="submit">Criar conta</button>
+        </form>
+        <p id="auth-message" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="dashboard" class="dashboard" hidden aria-labelledby="dashboard-heading">
+        <header class="dashboard-header">
+          <div>
+            <p class="eyebrow">Área autenticada</p>
+            <h1 id="dashboard-heading">Cadastro e validação</h1>
+            <p class="intro">Cadastre servidores e acompanhe a validação de cada registro.</p>
+          </div>
+          <div class="user-actions">
+            <span id="user-email" class="user-email"></span>
+            <button id="logout-button" class="logout" type="button">Sair</button>
+          </div>
+        </header>
+
+        <section class="panel" aria-labelledby="new-record-heading">
+          <h2 id="new-record-heading">Novo cadastro</h2>
+          <p class="panel-intro">Os dados são privados da sua conta. O CPF fica mascarado nos cards.</p>
+          <form id="record-form" class="record-form">
+            <label class="field field-wide">Nome completo
+              <input name="full_name" type="text" minlength="3" maxlength="160" required>
+            </label>
+            <label class="field">CPF
+              <input name="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="18" required>
+            </label>
+            <label class="field">Idade
+              <input name="age" type="number" min="0" max="120" required>
+            </label>
+            <label class="field">Vínculos
+              <input name="links_count" type="number" min="1" max="20" value="1" required>
+            </label>
+            <label class="field">Dependentes
+              <input name="dependents_count" type="number" min="0" max="50" value="0" required>
+            </label>
+            <label class="field">Recenseado
+              <select name="recenseado" required>
+                <option value="true" selected>Sim</option>
+                <option value="false">Não</option>
+              </select>
+            </label>
+            <label class="field">Situação funcional
+              <input name="employment_status" type="text" maxlength="80" placeholder="Ex.: Ativo" required>
+            </label>
+            <label class="field field-wide">Cargo / categoria
+              <input name="category" type="text" maxlength="160" required>
+            </label>
+            <label class="field field-wide">Escola / unidade
+              <input name="workplace" type="text" maxlength="200" required>
+            </label>
+            <label class="field">Situação de exercício
+              <input name="work_status" type="text" maxlength="80" placeholder="Ex.: Em exercício" required>
+            </label>
+            <label class="field">Data de ingresso
+              <input name="start_date" type="date" required>
+            </label>
+            <div class="form-action">
+              <button id="create-record-button" class="submit" type="submit">Cadastrar servidor</button>
+              <p class="hint">Novos cadastros iniciam com status “Pendente”.</p>
+            </div>
+          </form>
+          <p id="record-message" class="message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="records-heading">
+          <div class="records-heading">
+            <div>
+              <h2 id="records-heading">Cadastros para validação</h2>
+              <p class="panel-intro">Atualize o status de cada card conforme a análise.</p>
+            </div>
+            <span id="record-count" class="record-count"></span>
+          </div>
+          <div id="records-list" class="record-grid" aria-live="polite"></div>
+          <p id="workspace-message" class="message" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const authView = document.querySelector("#auth-view");
+    const dashboard = document.querySelector("#dashboard");
+    const loginTab = document.querySelector("#login-tab");
+    const registerTab = document.querySelector("#register-tab");
+    const loginForm = document.querySelector("#login-form");
+    const registerForm = document.querySelector("#register-form");
+    const authMessage = document.querySelector("#auth-message");
+    const recordForm = document.querySelector("#record-form");
+    const recordMessage = document.querySelector("#record-message");
+    const workspaceMessage = document.querySelector("#workspace-message");
+    const recordsList = document.querySelector("#records-list");
+    const recordCount = document.querySelector("#record-count");
+    const userEmail = document.querySelector("#user-email");
+    const statuses = ["Pendente", "Em validação", "Aprovado", "Reprovado"];
+    let accessToken = sessionStorage.getItem("authAccessToken");
+    let refreshToken = sessionStorage.getItem("authRefreshToken");
+
+    function showMessage(element, text, kind = "") {
+      element.textContent = text;
+      element.className = `message ${kind}`.trim();
+    }
+
+    function setMode(mode) {
+      const registering = mode === "register";
+      loginTab.setAttribute("aria-selected", String(!registering));
+      registerTab.setAttribute("aria-selected", String(registering));
+      loginForm.hidden = registering;
+      registerForm.hidden = !registering;
+      document.querySelector("#heading").textContent = registering ? "Crie sua conta" : "Bem-vindo de volta";
+      document.querySelector("#intro").textContent = registering
+        ? "Preencha os dados para começar."
+        : "Entre com seu e-mail e senha para continuar.";
+      showMessage(authMessage, "");
+    }
+
+    function clearSession() {
+      accessToken = null;
+      refreshToken = null;
+      sessionStorage.removeItem("authAccessToken");
+      sessionStorage.removeItem("authRefreshToken");
+      dashboard.hidden = true;
+      authView.hidden = false;
+      recordsList.replaceChildren();
+      recordCount.textContent = "";
+    }
+
+    function saveTokens(tokens) {
+      accessToken = tokens.access_token;
+      refreshToken = tokens.refresh_token;
+      sessionStorage.setItem("authAccessToken", accessToken);
+      sessionStorage.setItem("authRefreshToken", refreshToken);
+    }
+
+    async function apiRequest(path, { method = "GET", body, retryRefresh = true } = {}) {
+      const headers = {};
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      const response = await fetch(path, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const text = await response.text();
+      let data;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = text;
+      }
+
+      if (
+        response.status === 401 &&
+        retryRefresh &&
+        refreshToken &&
+        !["/login", "/refresh"].includes(path)
+      ) {
+        try {
+          const tokens = await apiRequest("/refresh", {
+            method: "POST",
+            body: { refresh_token: refreshToken },
+            retryRefresh: false,
+          });
+          saveTokens(tokens);
+          const retryBody = path === "/logout" && body
+            ? { ...body, refresh_token: refreshToken }
+            : body;
+          return await apiRequest(path, { method, body: retryBody, retryRefresh: false });
+        } catch (error) {
+          clearSession();
+          throw error;
+        }
+      }
+
+      if (!response.ok) {
+        const detail = Array.isArray(data?.detail)
+          ? data.detail.map(({ msg }) => msg).filter(Boolean).join(" ")
+          : data?.detail;
+        const retryAfter = response.headers.get("Retry-After");
+        const suffix = response.status === 429 && retryAfter ? ` Aguarde ${retryAfter}s.` : "";
+        const error = new Error(
+          `${typeof detail === "string" ? detail : `Falha na requisição (${response.status}).`}${suffix}`,
+        );
+        error.status = response.status;
+        if (response.status === 401 && accessToken) clearSession();
+        throw error;
+      }
+      return data;
+    }
+
+    async function loadRecords() {
+      const records = await apiRequest("/records");
+      recordsList.replaceChildren();
+      recordCount.textContent = `${records.length} ${records.length === 1 ? "cadastro" : "cadastros"}`;
+      if (records.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "Ainda não há cadastros. Use o formulário acima para adicionar o primeiro servidor.";
+        recordsList.append(empty);
+        return;
+      }
+      for (const record of records) recordsList.append(renderRecord(record));
+    }
+
+    async function showDashboard(email) {
+      authView.hidden = true;
+      dashboard.hidden = false;
+      userEmail.textContent = email;
+      showMessage(recordMessage, "");
+      showMessage(workspaceMessage, "");
+      try {
+        await loadRecords();
+      } catch (error) {
+        showMessage(workspaceMessage, error.message, "error");
+      }
+    }
+
+    function formatDate(value) {
+      const [year, month, day] = value.split("-");
+      return `${day}/${month}/${year}`;
+    }
+
+    function renderRecord(record) {
+      const card = document.createElement("article");
+      card.className = "record-card";
+      const header = document.createElement("div");
+      header.className = "record-card-header";
+      const title = document.createElement("h3");
+      title.textContent = record.full_name;
+      const badge = document.createElement("span");
+      badge.className = "status-badge";
+      badge.dataset.status = record.validation_status;
+      badge.textContent = record.validation_status;
+      header.append(title, badge);
+      card.append(header);
+
+      const details = document.createElement("dl");
+      details.className = "record-details";
+      const fields = [
+        ["CPF", record.cpf_masked],
+        ["Idade", `${record.age} anos`],
+        ["Vínculos", record.links_count],
+        ["Dependentes", record.dependents_count],
+        ["Recenseado", record.recenseado ? "Sim" : "Não"],
+        ["Situação funcional", record.employment_status],
+        ["Cargo / categoria", record.category],
+        ["Escola / unidade", record.workplace],
+        ["Situação de exercício", record.work_status],
+        ["Desde", formatDate(record.start_date)],
+      ];
+      for (const [labelText, value] of fields) {
+        const item = document.createElement("div");
+        if (["Cargo / categoria", "Escola / unidade"].includes(labelText)) item.className = "detail-wide";
+        const label = document.createElement("dt");
+        label.textContent = labelText;
+        const content = document.createElement("dd");
+        content.textContent = String(value);
+        item.append(label, content);
+        details.append(item);
+      }
+      card.append(details);
+
+      const form = document.createElement("form");
+      form.className = "status-form";
+      const label = document.createElement("label");
+      label.textContent = "Status de validação";
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", `Status de validação de ${record.full_name}`);
+      for (const value of statuses) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        option.selected = value === record.validation_status;
+        select.append(option);
+      }
+      label.append(select);
+      const button = document.createElement("button");
+      button.type = "submit";
+      button.textContent = "Alterar status";
+      const message = document.createElement("p");
+      message.className = "card-message";
+      message.setAttribute("role", "status");
+      form.append(label, button, message);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        message.classList.remove("error");
+        message.textContent = "Salvando...";
+        try {
+          const updated = await apiRequest(`/records/${record.id}/status`, {
+            method: "PATCH",
+            body: { validation_status: select.value },
+          });
+          badge.textContent = updated.validation_status;
+          badge.dataset.status = updated.validation_status;
+          message.textContent = "Status atualizado.";
+        } catch (error) {
+          message.classList.add("error");
+          message.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+      card.append(form);
+      return card;
+    }
+
+    loginTab.addEventListener("click", () => setMode("login"));
+    registerTab.addEventListener("click", () => setMode("register"));
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = loginForm.querySelector("button[type=submit]");
+      button.disabled = true;
+      showMessage(authMessage, "Verificando seus dados...");
+      try {
+        const tokens = await apiRequest("/login", {
+          method: "POST",
+          body: {
+            email: document.querySelector("#login-email").value,
+            password: document.querySelector("#login-password").value,
+          },
+        });
+        saveTokens(tokens);
+        const user = await apiRequest("/me");
+        document.querySelector("#login-password").value = "";
+        await showDashboard(user.email);
+      } catch (error) {
+        showMessage(authMessage, error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    registerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = registerForm.querySelector("button[type=submit]");
+      button.disabled = true;
+      showMessage(authMessage, "Criando sua conta...");
+      try {
+        const email = document.querySelector("#register-email").value;
+        await apiRequest("/register", {
+          method: "POST",
+          body: {
+            email,
+            password: document.querySelector("#register-password").value,
+          },
+        });
+        document.querySelector("#login-email").value = email;
+        document.querySelector("#login-password").value = "";
+        document.querySelector("#register-password").value = "";
+        setMode("login");
+        showMessage(authMessage, "Conta criada. Entre com seu e-mail e senha.", "success");
+      } catch (error) {
+        showMessage(authMessage, error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    recordForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.querySelector("#create-record-button");
+      const values = new FormData(recordForm);
+      button.disabled = true;
+      showMessage(recordMessage, "Salvando cadastro...");
+      try {
+        await apiRequest("/records", {
+          method: "POST",
+          body: {
+            full_name: values.get("full_name"),
+            cpf: values.get("cpf"),
+            age: Number(values.get("age")),
+            links_count: Number(values.get("links_count")),
+            dependents_count: Number(values.get("dependents_count")),
+            recenseado: values.get("recenseado") === "true",
+            employment_status: values.get("employment_status"),
+            category: values.get("category"),
+            workplace: values.get("workplace"),
+            work_status: values.get("work_status"),
+            start_date: values.get("start_date"),
+          },
+        });
+        recordForm.reset();
+        await loadRecords();
+        showMessage(recordMessage, "Cadastro salvo com status Pendente.", "success");
+      } catch (error) {
+        showMessage(recordMessage, error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#logout-button").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await apiRequest("/logout", {
+          method: "POST",
+          body: { refresh_token: refreshToken },
+        });
+        clearSession();
+        document.querySelector("#login-password").value = "";
+        showMessage(authMessage, "Você saiu da sua conta.", "success");
+      } catch (error) {
+        if (error.status === 401) {
+          clearSession();
+          showMessage(authMessage, error.message, "error");
+        } else {
+          showMessage(workspaceMessage, error.message, "error");
+        }
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function restoreSession() {
+      if (!accessToken) return;
+      try {
+        const user = await apiRequest("/me");
+        await showDashboard(user.email);
+      } catch (error) {
+        clearSession();
+        showMessage(authMessage, error.message, "error");
+      }
+    }
+
+    restoreSession();
+  </script>
+</body>
+</html>
